@@ -1,7 +1,7 @@
-"""Finish the index on your computer, after unzipping medsearch_index.zip into the index folder.
+"""Finish the index after unzipping medsearch_index.zip into the index folder.
 
 Run once with: python -m medsearch.setup_index
-It downloads the model the first time. You can stop it and start it again: finished parts are kept.
+Downloads the model on the first run. If stopped, run it again and it continues.
 """
 import hashlib
 import re
@@ -18,7 +18,7 @@ STEP = 500
 
 
 def fingerprint(data):
-    """Identifies the records and their order, so a ready-made map is only used for the same collection."""
+    """Hash the records in order. The prebuilt map is only valid for the same collection."""
     h = hashlib.sha256()
     for m in data["images"]:
         h.update(f"{m['image_id']}\n{m['caption']}\n".encode())
@@ -53,7 +53,7 @@ def home_screen_searches():
 
 
 def prepare_sentences(model, data):
-    """Makes "Why this result?" instant for the searches on the home screen."""
+    """Embed sentences ahead of time for the example searches on the home screen."""
     queries = model.encode(home_screen_searches(), prompt_name="SearchQuery", normalize_embeddings=True)
     articles = with_titles(data["psg_emb"], data["title_emb"])
     ids = np.unique(np.argsort(-(queries @ articles.T), axis=1)[:, :8])

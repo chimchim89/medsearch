@@ -1,4 +1,4 @@
-"""Is the map faithful? Scores what should be close, next to random placement and the full 768 numbers.
+"""Measure how well the map keeps related items close, next to random positions and the full vectors.
 
 Run with: python -m checks.check_map
 """

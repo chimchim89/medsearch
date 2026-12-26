@@ -1,7 +1,6 @@
-"""Find topic groups in the shared space itself, not in the 3D picture.
+"""Find topic groups in the embeddings with UMAP (10 dimensions) and HDBSCAN.
 
-UMAP to 10 dimensions, then HDBSCAN. No body-area rules and no caption pairs are used, and items that belong
-to no dense group stay ungrouped. The names were written by hand after reading each group's typical words.
+Items outside every dense group stay ungrouped. The group names below were written by hand.
 
 Run with: python -m medsearch.clusters   (needs umap-learn and scikit-learn)
 """
@@ -70,7 +69,7 @@ def find_groups(X, ids, distances):
 
 
 def names_problem(groups, texts):
-    """Why the hand-written names don't fit these groups, or None if they do."""
+    """Return a message if NAMES does not fit these groups, else None."""
     found = set(groups.tolist()) - {-1}
     if found != set(NAMES):
         return f"found {len(found)} groups, but {len(NAMES)} are named"

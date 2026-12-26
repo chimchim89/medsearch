@@ -1,4 +1,4 @@
-"""Keywords against meaning against both, vector sizes, biomedical against general model, and speed.
+"""Compare BM25, dense and hybrid search, vector sizes, both models, and speed.
 
 Writes results.json, shown on the scoreboard.
 
@@ -25,7 +25,7 @@ def dense_rankings(queries, documents):
 
 
 def question_to_answer(data, bm25, questions, answers):
-    """Rank of the right article for every question and method. Article text only: the questions are the titles."""
+    """Rank of the correct article per question and method. Titles are left out, because they are the questions."""
     runs = {"BM25": [bm25.rank(q, DEPTH)[0] for q in questions]}
     for dim in DIMS:
         runs[f"Dense {dim}d"] = dense_rankings(truncate(data["q_emb"], dim), truncate(data["psg_emb"], dim))
@@ -37,7 +37,7 @@ def question_to_answer(data, bm25, questions, answers):
 
 
 def caption_and_image(data):
-    """Can a caption find its own scan, and a scan its own caption?"""
+    """Search scans by caption and captions by scan."""
     out, ids = {}, range(len(data["images"]))
     for dim in DIMS:
         images, captions = truncate(data["img_emb"], dim), truncate(data["cap_emb"], dim)

@@ -1,4 +1,4 @@
-"""Run the normal app with internet access refused inside its process.
+"""Run the app with internet access blocked inside its process.
 
 Every attempt to reach another computer is blocked and written to offline_attempts.log. The only one you should
 see is 192.0.2.1: the privacy badge asking the system for a route, which sends nothing. This blocks Python code

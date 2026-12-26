@@ -1,4 +1,4 @@
-"""Is the biomedical model better than the general one on text? Paired bootstrap interval and exact sign test.
+"""Compare the biomedical and general models on text, with a paired bootstrap and a sign test.
 
 Run with: python -m evaluation.compare_models
 """

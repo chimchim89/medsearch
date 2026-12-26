@@ -1,10 +1,10 @@
-"""Place scans, captions and NIH articles in one 3D map, laid out by topic instead of by file type.
+"""Build the 3D map of scans, captions and articles.
 
 1. Centre each type on its own average (removes the "modality gap", Liang et al. 2022).
 2. Give every item neighbours of every type, so UMAP cannot split the types into islands.
 3. Start from PCA, which keeps the broad arrangement, then refine with UMAP.
 
-No caption-scan pairs and no topic labels are used, so checks/check_map.py can test the result with them.
+Caption-scan pairs and topic labels are not used here. checks/check_map.py uses them to test the map.
 
 Run with: python -m medsearch.project_map   (needs umap-learn and scikit-learn)
 """
@@ -30,7 +30,7 @@ def lay_out(parts):
         n_components=3,
         n_neighbors=ids.shape[1],
         min_dist=0.0,
-        repulsion_strength=3.0,  # push groups apart harder than usual, so real gaps stay visible
+        repulsion_strength=3.0,  # higher than the default, to keep groups apart
         negative_sample_rate=8,
         metric="cosine",
         random_state=42,
@@ -38,8 +38,8 @@ def lay_out(parts):
         init=(start / start.std() * 3).astype(np.float32),
     ).fit_transform(X)
     centre = np.median(Y, axis=0)
-    size = np.percentile(np.linalg.norm(Y - centre, axis=1), 98)  # a few far outliers must not shrink the map
-    return (Y - centre) / size  # one scale for all axes: no stretching
+    size = np.percentile(np.linalg.norm(Y - centre, axis=1), 98)  # ignore far outliers
+    return (Y - centre) / size  # same scale on all axes
 
 
 def describe(data):
@@ -62,7 +62,7 @@ def main():
     data = load_index()
     points = describe(data)
     positions = lay_out(centred(data))
-    file = INDEX / "groups.npy"  # from clusters.py: only colours and names the dots
+    file = INDEX / "groups.npy"  # from clusters.py, only used for colours and names
     groups = np.load(file) if file.exists() else np.full(len(points), -1)
     assert len(points) == len(positions) == len(groups)
     for point, group, position in zip(points, groups, positions):

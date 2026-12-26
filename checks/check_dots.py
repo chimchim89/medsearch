@@ -1,4 +1,4 @@
-"""Does every dot open the right title, description and picture?
+"""Check that every dot opens the right title, text and picture.
 
 Run with: python -m checks.check_dots   (the app must be running)
 """

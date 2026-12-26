@@ -1,4 +1,4 @@
-"""The "No good match" warning, on searches that were not used to choose its cutoffs.
+"""Test the "No good match" warning on queries that were not used to choose the cutoffs.
 
 Run with: python -m checks.check_match   (the app must be running)
 """
@@ -68,7 +68,7 @@ OFF_TOPIC_1 = [
     "knitting pattern",
     "northern lights season",
 ]
-# Written after the rule about scans was added to the warning.
+# Written after the caption cutoff was added.
 MEDICAL_2 = [
     "plate and screws in a broken arm",
     "root canal x-ray",

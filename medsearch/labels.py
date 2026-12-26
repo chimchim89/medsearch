@@ -1,6 +1,6 @@
-"""Scan type for each image, from the dataset's own expert code (UMLS CUI).
+"""Scan type (CT, MRI, ...) for each image, from the dataset's UMLS code.
 
-If the code is missing, the caption is used. If the two clearly disagree, no type is shown."""
+Falls back to the caption if the code is missing. If they disagree, no type is given."""
 import re
 
 CODES = {
@@ -27,7 +27,7 @@ UNKNOWN = "Type not stated"
 
 
 def from_caption(caption):
-    """The type a caption names, or None when it names none or several."""
+    """Return the scan type named in a caption, or None if there is not exactly one."""
     caption = caption.lower()
     found = [name for name, pattern in CAPTION_RULES.items() if re.search(pattern, caption)]
     if "PET" in found and set(found) <= {"PET", "CT", "MRI"}:
@@ -38,7 +38,7 @@ def from_caption(caption):
 
 
 def label_images(images):
-    """[(type, where it came from)] with sources 'dataset', 'caption' or 'unknown'."""
+    """Return (type, source) per image. Source is 'dataset', 'caption' or 'unknown'."""
     labels = []
     for image in images:
         codes = [CODES[c] for c in image["cui"] if c in CODES]

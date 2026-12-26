@@ -23,7 +23,7 @@ async function api(url, opt) {
 const fail = (e) =>
   `<span class="err">${e instanceof TypeError ? 'MedSearch has stopped. Start it again, then try again.' : 'That didn’t work. Try again, or use a JPG or PNG image.'}</span>`;
 
-// ---------- tabs ----------
+// tabs
 function tab(v) {
   TAB = v;
   $$('nav button').forEach((x) => x.classList.toggle('on', x.dataset.v === v));
@@ -104,7 +104,7 @@ function mark() {
     $$(b + ' .chip').forEach((c) => c.classList.toggle('on', c.textContent === $(i).value.trim()));
 }
 
-// ---------- privacy badge: server sockets + browser requests to any other origin ----------
+// privacy badge: server sockets + browser requests to any other origin
 const browserExternal = () =>
   performance
     .getEntriesByType('resource')
@@ -127,13 +127,13 @@ async function privacy() {
 privacy();
 setInterval(privacy, 2000);
 
-// ---------- search ----------
+// search
 $('#go').onclick = run;
 $('#q').onkeydown = (e) => {
   if (e.key === 'Enter') run();
 };
 async function guard(wait, job) {
-  // only the newest request may draw
+  // ignore results of older requests
   const n = ++seq;
   $('#stats').innerHTML = `<span class="spin"></span> ${wait}`;
   mark();
@@ -245,7 +245,7 @@ async function show(r, n, head, stats) {
       $('#results').hidden = false;
       $('#weak button').remove();
     };
-  // justified rows: films share a height and keep their shape, so nothing is cropped away
+  // justified rows: images in a row share a height and are not cropped
   let i = 0,
     html = '';
   const plan = innerWidth < 760 ? [2, 2, 2, 2] : [2, 3, 3];
@@ -311,7 +311,7 @@ async function explain(b, asked) {
   const psg = b.dataset.t === 'psg',
     url = `/api/why/${b.dataset.t}/${b.dataset.id}?q=${encodeURIComponent(asked.q)}&dim=${asked.dim}&field=${asked.field}`;
   for (const fast of psg ? [1, 0] : [0]) {
-    // articles: ranks first, the closest sentence when it is ready
+    // articles: show the ranks first, then the closest sentence
     let w;
     try {
       w = await api(url + (fast ? '&fast=1' : ''));
@@ -335,7 +335,7 @@ async function explain(b, asked) {
 const psg = (p, k, extra = '', after = '') =>
   `<div class="psg" style="animation-delay:${k * 50}ms"><span class="k">${k + 1}</span><div><h3>${esc(p.title)}</h3>${extra}<p>${esc(p.text)}</p>${after}</div></div>`;
 
-// ---------- compare ----------
+// compare
 $('#cgo').onclick = compare;
 $('#cq').onkeydown = (e) => {
   if (e.key === 'Enter') compare();
@@ -369,7 +369,7 @@ async function compare() {
     '</div>';
 }
 
-// ---------- scoreboard ----------
+// scoreboard
 let scored = false;
 async function loadScore() {
   if (scored) return;
@@ -466,9 +466,9 @@ async function loadScore() {
   );
 }
 
-// ---------- vector space (canvas, no libraries) ----------
-// "3D map": UMAP sketch of the 768-number space, one scale on all axes, drag to turn.
-// "True distance": flat, star in the middle, every dot at its exact cosine distance from the query.
+// vector space (canvas, no libraries)
+// "3D map": UMAP of the 768 numbers, same scale on all axes.
+// "True distance": 2D, query in the centre, each dot at its exact cosine distance.
 const cv = $('#map'),
   ctx = cv.getContext('2d'),
   base = document.createElement('canvas'),
@@ -570,7 +570,7 @@ function slices() {
   }
 }
 function place() {
-  // where every dot is now: map (mix 0), exact distances (mix 1), or in between
+  // current dot positions: map (mix 0) to exact distances (mix 1)
   if (POS.length !== POINTS.length * 3) POS = new Float32Array(POINTS.length * 3);
   POINTS.forEach((p, i) => {
     let x = p.x,
@@ -589,7 +589,7 @@ function place() {
 }
 const BALL = {};
 function ball(c) {
-  // a small lit sphere per colour, drawn once and reused
+  // one sphere sprite per colour, reused
   if (BALL[c]) return BALL[c];
   const b = document.createElement('canvas');
   b.width = b.height = 32;
@@ -609,7 +609,7 @@ function ball(c) {
   g.fill();
   return (BALL[c] = b);
 }
-// Dots on the graphics chip: lit spheres that hide what is behind them. Falls back to drawn sprites without WebGL.
+// Draw dots with WebGL. Falls back to 2D sprites.
 const glc = document.createElement('canvas'),
   gl = glc.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
 let GL = null,
@@ -660,7 +660,7 @@ if (gl) {
     paint();
   });
 }
-// Colour and size per dot. After a search, the 4% closest to the query within each type shine and the rest step back.
+// Colour and size per dot. After a search, highlight the closest 4% of each type.
 function tint() {
   TINT = new Uint8Array(POINTS.length * 4);
   const glow = new Uint8Array(POINTS.length);
@@ -720,7 +720,7 @@ function dotsGL(grow) {
 }
 let FLOOR = 0.86;
 function room() {
-  // faint rings on the ground give depth without clutter
+  // rings on the ground, for depth
   bx.lineWidth = 1;
   for (const r of [0.35, 0.7, 1.05]) {
     bx.strokeStyle = `rgba(160,178,190,${(0.26 - r * 0.14) * (1 - mix)})`;
@@ -839,7 +839,7 @@ function film(c, im, x, y, size, edge) {
   c.roundRect(x - w / 2, y - h / 2, w, h, r);
   c.stroke();
 }
-// ---------- home screen: scans float around the search box, then fly to their place on the map ----------
+// home screen animation
 let floats = [],
   leave = 1,
   offX = 0;
@@ -982,7 +982,7 @@ let picked = null,
 let CENTRE = {};
 const SHADE = {};
 function centres() {
-  // name each group where its dots are densest, not at the average of scattered ones
+  // put each group's name where its dots are densest
   const fam = {};
   for (const p of POINTS)
     if (p.n && !(p.k in SHADE)) {

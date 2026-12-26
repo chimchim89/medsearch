@@ -1,4 +1,4 @@
-"""Does the running app rank correctly and report exact distances? Compared with a separate brute-force calculation.
+"""Compare the running app's rankings and distances with a separate brute-force calculation.
 
 Run with: python -m checks.check_server   (the app must be running)
 """

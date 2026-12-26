@@ -1,6 +1,6 @@
-"""What should scans be ranked by: their pixels, their captions, or both? Everyday against clinical wording.
+"""Compare ranking scans by image, by caption and by both, for everyday and clinical queries.
 
-"Relevant" means the caption mentions the concept, which favours caption-based methods. A small test.
+A scan is relevant if its caption mentions the concept. This favours caption-based methods.
 Writes field_test.json, shown on the scoreboard.
 
 Run with: python -m evaluation.short_queries

@@ -1,4 +1,4 @@
-"""Everyday questions, with and without article titles in the search.
+"""Test everyday questions, with and without article titles in the search.
 
 Each question comes with a pattern for the conditions a good answer is about. A result counts as right if its
 NIH title matches. The 25% title weight was chosen on SET_1 only; SET_2 was written before seeing any result on it.
@@ -109,7 +109,7 @@ SET_2 = {
 
 
 def score(rankings, right):
-    """Share of questions with a right answer first, and share of the top 5 that is right."""
+    """Return the share of questions with a correct first result, and the share of the top 5 that is correct."""
     first = np.mean([right[q][ids[0]] for q, ids in rankings.items()])
     top5 = np.mean([right[q][ids[:5]].mean() for q, ids in rankings.items()])
     return first, top5

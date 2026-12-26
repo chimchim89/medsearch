@@ -1,6 +1,6 @@
-"""Body area of a caption or article, read from its words. The most-mentioned area wins.
+"""Guess the body area of a caption or article by counting keywords.
 
-Used only to test the map (checks/check_map.py). It never influences where dots are placed."""
+Only used to test the map (checks/check_map.py), not to build it."""
 import re
 
 OTHER = "General / other"
@@ -51,7 +51,7 @@ PATTERNS = {name: re.compile(pattern, re.I) for name, pattern in AREAS.items()}
 
 
 def area(text, title=""):
-    """A mention in the title counts three times. Ties and no mention give "General / other"."""
+    """Title matches count three times. A tie or no match gives "General / other"."""
     score = {name: len(p.findall(text)) + 3 * len(p.findall(title)) for name, p in PATTERNS.items()}
     first, second = sorted(score.values(), reverse=True)[:2]
     return max(score, key=score.get) if first > second else OTHER

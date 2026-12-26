@@ -1,4 +1,4 @@
-"""Shared helpers: load the index and the model, keyword search, vector search, metrics."""
+"""Shared helpers: index and model loading, BM25, vector search, metrics."""
 import json
 import os
 import re
@@ -12,12 +12,12 @@ INDEX = Path(os.environ.get("MEDSEARCH_INDEX", ROOT / "index"))
 MODEL_NAME = "google/embeddinggemma-biomed"
 URL = "http://127.0.0.1:8765"
 
-# "No good match" is shown when the best article AND the best scan caption are both below these.
+# Show "No good match" when the best article and the best caption both score below these.
 MATCH_CUTOFF = 0.75
 SCAN_CUTOFF = 0.76
 
 
-# ---------- text ----------
+# text
 
 _TOKEN = re.compile(r"[a-z0-9]+")
 STOP_WORDS = set(
@@ -53,7 +53,7 @@ def tokenize(text):
 
 
 def nice_question(question):
-    """The NIH question in natural wording. The stored original is never changed."""
+    """Clean up the wording of an NIH question for display."""
     q = re.sub(r"[\s?]+$", "", question.strip())
     for broken, fixed in LOST_ACCENTS.items():
         q = (q + " ").replace(broken, fixed).rstrip()
@@ -72,7 +72,7 @@ def sentences(text):
     return [s.strip(" -") for s in parts if len(s.split()) > 2]
 
 
-# ---------- index and model ----------
+# index and model
 
 def load_json(name):
     with open(INDEX / name, encoding="utf-8") as f:
@@ -80,7 +80,7 @@ def load_json(name):
 
 
 def load_index():
-    """Vectors and records made by the Colab notebook. Optional files come back as None."""
+    """Load the vectors and records from the notebook. Missing optional files are None."""
     if not (INDEX / "manifest.json").exists():
         raise SystemExit(f"No index found in {INDEX}. Follow the setup steps in README.md first.")
     data = {}
@@ -95,7 +95,7 @@ def load_index():
 
 
 def load_model():
-    """The biomedical model on the CPU. Set HF_HUB_OFFLINE=1 first to forbid any download."""
+    """Load the model on the CPU. Set HF_HUB_OFFLINE=1 first to block downloads."""
     import torch
     from sentence_transformers import SentenceTransformer
 
@@ -107,18 +107,18 @@ def load_model():
     )
 
 
-# ---------- vectors ----------
+# vectors
 
 def truncate(x, dim):
-    """Matryoshka truncation: keep the first `dim` numbers and rescale to length 1."""
+    """Keep the first `dim` numbers and rescale to length 1 (Matryoshka)."""
     y = x[..., :dim].astype(np.float32)
     return y / np.linalg.norm(y, axis=-1, keepdims=True)
 
 
 def with_titles(text, title, weight=0.25):
-    """One vector per article: 75% text, 25% title.
+    """Mix text and title vectors, 75% text and 25% title by default.
 
-    Used by the app, but never by the 500-question evaluation, whose questions ARE the titles."""
+    Not used in evaluate.py, because its questions are the titles."""
     v = (1 - weight) * text + weight * title
     return (v / np.linalg.norm(v, axis=1, keepdims=True)).astype(np.float32)
 
@@ -139,7 +139,7 @@ def rrf(rankings, k=60, top=10):
 
 
 class BM25Index:
-    """Keyword search."""
+    """BM25 keyword search."""
 
     def __init__(self, texts):
         self.bm25 = BM25Okapi([tokenize(t) for t in texts])
@@ -151,7 +151,7 @@ class BM25Index:
         return top_k(self.scores(query), k)
 
 
-# ---------- metrics ----------
+# metrics
 
 def metrics_from_ranks(ranks, ks=(1, 5, 10)):
     """ranks: 0-based rank of the one right answer per question (np.inf if it was not found)."""

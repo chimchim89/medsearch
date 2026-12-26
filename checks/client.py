@@ -1,4 +1,4 @@
-"""Talk to the running app."""
+"""Small client for the running app."""
 import json
 import threading
 import uuid
@@ -13,7 +13,7 @@ _thread = threading.local()
 
 
 def get_bytes(path):
-    """Reuses one connection per thread: thousands of new ones would use up the computer's ports."""
+    """Reuse one connection per thread. Opening thousands runs out of ports."""
     if not hasattr(_thread, "connection"):
         _thread.connection = HTTPConnection(urlsplit(URL).netloc, timeout=120)
     _thread.connection.request("GET", path)

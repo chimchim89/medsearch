@@ -1,6 +1,4 @@
-"""How the shared space is prepared for the map.
-
-Matching items should be close whatever their type, and clusters should be topics, not file types."""
+"""Prepare the embeddings for the map, so items group by topic and not by type."""
 import numpy as np
 
 
@@ -9,14 +7,12 @@ def normalise(x):
 
 
 def centred(data):
-    """Subtract each type's own average vector: removes the constant offset between images and text."""
+    """Subtract each type's mean vector. This removes the offset between images and text."""
     return [normalise(data[k] - data[k].mean(0)) for k in ("img_emb", "cap_emb", "psg_emb")]
 
 
 def balanced_knn(parts, own=15, other=8):
-    """Nearest neighbours from every type.
-
-    Distances across types are put on the same footing as those within a type."""
+    """Find neighbours of every type, with cross-type distances rescaled to match same-type ones."""
     starts = np.cumsum([0] + [len(p) for p in parts])
     all_ids, all_distances = [], []
     for a, part in enumerate(parts):

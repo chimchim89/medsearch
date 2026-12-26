@@ -1,4 +1,4 @@
-"""Is "Why this result?" right? Ranks are compared with the search and a fresh BM25, sentences with the article.
+"""Check the ranks, shared words and sentences shown in "Why this result?".
 
 Run with: python -m checks.check_why   (the app must be running)
 """

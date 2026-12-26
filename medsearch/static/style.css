@@ -1,4 +1,4 @@
-/* Lightbox: luminous page, black films, one grease-pencil orange. Fonts ship with Windows: nothing is downloaded. */
+/* Uses system fonts, nothing is downloaded. */
 :root {
   color-scheme: light;
   --box: #f3f5f4;
@@ -156,7 +156,7 @@ nav button.on {
 .view.on {
   display: block;
 }
-/* search: results left, galaxy right. Before the first search the galaxy fills the screen. */
+/* search page: results left, map right */
 #v-search.on {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);

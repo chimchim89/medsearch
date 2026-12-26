@@ -1,7 +1,6 @@
-"""MedSearch server. Everything runs on this computer.
+"""MedSearch server.
 
-The model is loaded from the local cache with downloads forbidden, the server listens on 127.0.0.1 only,
-and /api/privacy reports this program's open internet connections live.
+Listens on 127.0.0.1 only and loads the model from the local cache with downloads turned off.
 
 Run with: python -m medsearch.server
 """
@@ -34,7 +33,7 @@ from medsearch.layouts import centred
 
 STATIC = Path(__file__).parent / "static"
 DIMS = (768, 512, 256)
-UPLOAD_IMAGE_TOKENS = 70  # less detail than the index (280), so uploads stay fast on a CPU
+UPLOAD_IMAGE_TOKENS = 70  # the index uses 280, fewer is faster on a CPU
 MAX_SENTENCES = 80
 torch.set_num_threads(os.cpu_count())
 
@@ -42,7 +41,7 @@ for needed in ("title_emb.npy", "map3d.json"):
     if (INDEX / "manifest.json").exists() and not (INDEX / needed).exists():
         raise SystemExit("The index is not finished. Run: python -m medsearch.setup_index")
 
-# ---------- load the index ----------
+# load the index
 
 print("Loading index...")
 DATA = load_index()
@@ -65,18 +64,18 @@ ARTICLE_BM25 = BM25Index(ARTICLE_TEXT)
 _sentence_file = INDEX / "sentences.npz"
 SENTENCE_VECTORS = dict(np.load(_sentence_file)) if _sentence_file.exists() else {}
 
-# ---------- load the map ----------
+# load the map
 
 POINTS = load_json("map3d.json")
 XYZ = np.array([[p["x"], p["y"], p["z"]] for p in POINTS])
 IS_IMAGE = np.array([p["t"] == "img" for p in POINTS])
 CENTRED = np.vstack(centred({**DATA, "psg_emb": ARTICLES}))
-QUERY_MEAN = {  # the constant offset of each query type
+QUERY_MEAN = {  # mean vector per query type
     "image": DATA["img_emb"].mean(0),
     "text": np.vstack([DATA["q_emb"], DATA["capq_emb"][::6]]).mean(0),
 }
 
-# ---------- load the model ----------
+# load the model
 
 print("Loading EmbeddingGemma for Biomedicine (offline)...")
 MODEL = load_model()
@@ -107,7 +106,7 @@ embed_query("warm up")
 embed_image(Image.open(INDEX / "thumbs" / "0.jpg").convert("RGB"))
 GREY_THUMBS = np.stack([tiny_grey(Image.open(INDEX / "thumbs" / f"{i}.jpg")) for i in range(len(IMAGES))])
 
-# ---------- search ----------
+# search
 
 
 def dense(query, dim, kind, k):
@@ -115,23 +114,23 @@ def dense(query, dim, kind, k):
 
 
 def good_match(query):
-    """Always judged on the full 768 numbers and on article text alone, as the cutoffs were chosen."""
+    """Uses all 768 numbers and article text only, because the cutoffs were chosen that way."""
     best_article = (DATA["psg_emb"] @ query).max()
     best_caption = (DATA["cap_emb"] @ query).max()
     return bool(best_article >= MATCH_CUTOFF or best_caption >= SCAN_CUTOFF)
 
 
 def same_picture(image):
-    """The indexed scan that is this very picture (mean difference under 1.5 of 255), or None."""
+    """Return the row of the same picture in the index, or None. Allows a mean difference of 1.5 out of 255."""
     difference = np.abs(GREY_THUMBS - tiny_grey(image)).mean((1, 2))
     return int(difference.argmin()) if difference.min() < 1.5 else None
 
 
 def place_on_map(query, row=None, image=False, dim=768):
-    """Exact cosine distance to every point, and where the star goes.
+    """Return the cosine distance to every point and the position of the star.
 
-    An indexed scan gets its own dot. Anything else goes on its closest match, once the offset between
-    types is removed: captions and articles for words, scans for a picture."""
+    The star goes on the query's own dot if it is an indexed scan, otherwise on the closest match
+    after centring (captions and articles for text, scans for an image)."""
     if row is None:
         similarity = CENTRED @ (query - QUERY_MEAN["image" if image else "text"])
         similarity[~IS_IMAGE if image else IS_IMAGE] = -9
@@ -165,7 +164,7 @@ def clean_options(dim, field):
     return dim if dim in DIMS else 768, field if field in ("cap", "img") else "cap"
 
 
-# ---------- web API ----------
+# web API
 
 app = FastAPI()
 app.mount("/thumbs", StaticFiles(directory=INDEX / "thumbs"), name="thumbs")
@@ -179,7 +178,7 @@ def home():
 
 @app.get("/api/search")
 def search(q: str, mode: str = "dense", dim: int = 768, field: str = "cap", k: int = 8):
-    """field: rank scans by their caption vectors ("cap") or by pixels only ("img")."""
+    """field: what scans are ranked by, "cap" (caption) or "img" (image)."""
     dim, field = clean_options(dim, field)
     start = time.perf_counter()
     query = embed_query(q)
@@ -214,7 +213,7 @@ def search(q: str, mode: str = "dense", dim: int = 768, field: str = "cap", k: i
 
 @app.get("/api/compare")
 def compare(q: str, k: int = 5):
-    """The same question answered by keywords and by meaning."""
+    """Run the same query with BM25 and with the model."""
     query = embed_query(q)
     return {
         "good": good_match(query),
@@ -236,7 +235,7 @@ async def search_image(file: UploadFile = File(...), k: int = 8):
     except (OSError, ValueError, Image.DecompressionBombError):
         return JSONResponse({"error": "not a readable image"}, 400)
     start = time.perf_counter()
-    row = same_picture(image)  # already indexed: use its exact full-detail vector
+    row = same_picture(image)  # already indexed, reuse its vector
     query = DATA["img_emb"][row] if row is not None else embed_image(image)
     embedded = time.perf_counter()
     return {
@@ -250,7 +249,7 @@ async def search_image(file: UploadFile = File(...), k: int = 8):
 
 @app.get("/api/image/{i}")
 def similar_images(i: int, k: int = 8):
-    """Use an indexed scan as the query. Nothing is embedded again."""
+    """Find items similar to an indexed scan."""
     if not 0 <= i < len(IMAGES):
         return JSONResponse({"error": "no such item"}, 404)
     query = DATA["img_emb"][i]
@@ -280,7 +279,7 @@ def meta():
 
 @app.get("/api/item/{kind}/{i}")
 def item(kind: str, i: int):
-    """The full original record behind one dot."""
+    """Return the full record of one dot."""
     if kind == "psg" and 0 <= i < len(PASSAGES):
         passage = PASSAGES[i]
         return {"title": nice_question(passage["question"]), "text": passage["text"], "source": "MedQuAD (NIH)"}
@@ -296,7 +295,7 @@ def item(kind: str, i: int):
 
 
 def sentence_vectors(i, texts):
-    """New vectors are kept in memory only, so what you open is never written to disk."""
+    """Embed the sentences of an article. Cached in memory only, never written to disk."""
     key = str(i)
     if key not in SENTENCE_VECTORS:
         SENTENCE_VECTORS[key] = MODEL.encode(
@@ -307,8 +306,9 @@ def sentence_vectors(i, texts):
 
 @app.get("/api/why/{kind}/{i}")
 def why(kind: str, i: int, q: str, dim: int = 768, field: str = "cap", fast: bool = False):
-    """Evidence for one result: its rank by meaning and by keywords, the words it shares with the query and,
-    for articles, the closest sentence. fast=1 skips the sentence."""
+    """Explain one result: both ranks, the shared words and, for articles, the closest sentence.
+
+    fast=1 skips the sentence."""
     is_article = kind == "psg"
     if kind not in ("img", "psg") or not 0 <= i < len(PASSAGES if is_article else IMAGES):
         return JSONResponse({"error": "no such item"}, 404)
@@ -345,7 +345,7 @@ def fields():
 
 
 def has_route():
-    """Is there a route to the internet? connect() on a UDP socket only picks a route: no packet is sent."""
+    """Check for an internet route. connect() on a UDP socket sends no packet."""
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
         try:
             s.connect(("192.0.2.1", 9))
@@ -356,7 +356,7 @@ def has_route():
 
 @app.get("/api/privacy")
 def privacy():
-    """This program's connections to any address outside this computer and its local network, right now."""
+    """List this process's open connections to addresses outside the local network."""
     external = []
     for connection in psutil.Process().net_connections(kind="inet"):
         if connection.raddr:
