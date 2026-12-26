@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MedSearch</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23090b0d'/><circle cx='16' cy='16' r='6' fill='%23ff5a30'/></svg>"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body class="home">
+    <header>
+      <button class="brand" id="brand" title="Start over"><i></i>MedSearch</button>
+      <nav>
+        <button class="on" data-v="search">Search</button><button data-v="compare">BM25 vs dense</button
+        ><button data-v="score">IR scoreboard</button>
+      </nav>
+      <div id="badge" class="badge" role="status"><i></i><span id="badgeText">Checking privacy</span></div>
+    </header>
+    <main>
+      <section class="view on" id="v-search">
+        <div class="left">
+          <h1 class="hero">Describe it. Find the scan.</h1>
+          <p class="sub">
+            3,000 radiology images and 5,000 NIH passages, searched by meaning, entirely on this laptop.
+          </p>
+          <div class="box">
+            <input
+              id="q"
+              type="text"
+              aria-label="Describe a finding"
+              placeholder="Describe a finding in plain words"
+              autocomplete="off"
+            />
+            <label class="up" title="Search with an image (or drop or paste one anywhere)"
+              ><svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <circle cx="9" cy="10" r="1.8" />
+                <path d="m4 18 5.5-5 3.5 3 3-2.5 4.5 4" /></svg
+              ><input id="file" type="file" accept="image/*" aria-label="Search with an image"
+            /></label>
+            <button class="go" id="go">Search</button>
+          </div>
+          <div class="chips" id="chips"></div>
+          <details class="adv" id="adv">
+            <summary>Advanced<span id="advNow"></span></summary>
+            <div class="opts">
+              <div>
+                Match by<span class="seg" id="mode"
+                  ><button data-m="dense" class="on">Dense</button><button data-m="bm25">BM25</button
+                  ><button data-m="hybrid">Hybrid</button></span
+                >
+              </div>
+              <div title="What image ranking compares your words with">
+                Images via<span class="seg" id="field"
+                  ><button data-f="cap" class="on">Captions</button><button data-f="img">Pixels</button></span
+                >
+              </div>
+              <div>
+                Vector size<span class="seg" id="dim"
+                  ><button data-d="768" class="on">768</button><button data-d="512">512</button
+                  ><button data-d="256">256</button></span
+                >
+              </div>
+            </div>
+          </details>
+          <div class="stats" id="stats" aria-live="polite"></div>
+          <div id="weak"></div>
+          <div id="results">
+            <div id="qimg"></div>
+            <div class="rh">
+              <h2>Scans</h2>
+              <span>Select one to find more like it</span>
+            </div>
+            <div id="imgs"></div>
+            <div class="rh"><h2>From the NIH</h2></div>
+            <div id="psgs"></div>
+          </div>
+        </div>
+        <div class="mapwrap" id="mapwrap">
+          <canvas id="map" aria-label="Map of all images and passages, placed by meaning"></canvas>
+          <div class="mt">
+            <div class="mh">
+              <h2 id="mtitle"></h2>
+              <span class="seg" id="layout"
+                ><button data-l="map" class="on">3D map</button
+                ><button data-l="exact">True distance</button></span
+              >
+            </div>
+            <p id="mnote"></p>
+          </div>
+          <div class="zoom">
+            <button id="full" aria-label="Full screen" title="Full screen">⛶</button
+            ><button id="turn" aria-label="Pause or resume turning" title="Pause or resume turning">❚❚</button
+            ><button id="zin" aria-label="Zoom in">+</button
+            ><button id="zout" aria-label="Zoom out">−</button>
+          </div>
+          <div class="legend" id="legend"></div>
+          <div class="tip" id="tip"></div>
+          <aside class="card" id="card" aria-live="polite" hidden></aside>
+        </div>
+      </section>
+
+      <section class="view" id="v-compare">
+        <div class="page">
+          <h1>Same question, two search engines</h1>
+          <p class="lead">BM25 looks for your exact words. Dense search looks for what you mean.</p>
+          <div class="box">
+            <input
+              id="cq"
+              type="text"
+              aria-label="Query to compare"
+              placeholder="Try everyday words, like blood clot in the lung"
+            /><button class="go" id="cgo">Compare</button>
+          </div>
+          <div class="chips" id="cchips"></div>
+          <div id="cmp"></div>
+        </div>
+      </section>
+
+      <section class="view" id="v-score"><div class="empty">Loading results</div></section>
+    </main>
+    <div class="drop" id="drop">Drop an image to search with it</div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

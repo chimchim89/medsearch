@@ -1,0 +1,8 @@
+# The index holds scans and articles from the datasets: build it yourself, don't publish it
+index/
+medsearch_index.zip
+
+.venv/
+__pycache__/
+*.log
+.env

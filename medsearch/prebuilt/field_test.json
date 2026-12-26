@@ -1,0 +1,194 @@
+{
+ "queries": [
+  [
+   "collapsed lung",
+   "pneumothorax"
+  ],
+  [
+   "fluid around the lungs",
+   "pleural effusion"
+  ],
+  [
+   "fluid around the heart",
+   "pericardial effusion"
+  ],
+  [
+   "enlarged heart",
+   "cardiomegaly"
+  ],
+  [
+   "blood clot in the lung",
+   "pulmonary embolism"
+  ],
+  [
+   "bulging blood vessel in the brain",
+   "intracranial aneurysm"
+  ],
+  [
+   "bleeding in the brain",
+   "intracranial hemorrhage"
+  ],
+  [
+   "kidney stone",
+   "nephrolithiasis"
+  ],
+  [
+   "gallbladder stones",
+   "cholelithiasis"
+  ],
+  [
+   "blocked bowel",
+   "bowel obstruction"
+  ],
+  [
+   "broken hip",
+   "femoral neck fracture"
+  ],
+  [
+   "liver tumour",
+   "hepatocellular carcinoma"
+  ],
+  [
+   "jaw x-ray showing teeth",
+   "panoramic dental radiograph"
+  ],
+  [
+   "baby scan during pregnancy",
+   "fetal ultrasound"
+  ]
+ ],
+ "scores": {
+  "lay": {
+   "image": [
+    1,
+    4,
+    2,
+    5,
+    0,
+    0,
+    4,
+    1,
+    1,
+    0,
+    2,
+    1,
+    8,
+    2
+   ],
+   "caption": [
+    1,
+    7,
+    5,
+    6,
+    6,
+    4,
+    6,
+    2,
+    2,
+    3,
+    5,
+    3,
+    8,
+    6
+   ],
+   "image+caption": [
+    1,
+    6,
+    5,
+    5,
+    2,
+    1,
+    5,
+    2,
+    2,
+    1,
+    5,
+    2,
+    8,
+    8
+   ],
+   "bm25": [
+    1,
+    0,
+    1,
+    3,
+    0,
+    1,
+    1,
+    2,
+    0,
+    3,
+    1,
+    0,
+    6,
+    4
+   ]
+  },
+  "clinical": {
+   "image": [
+    4,
+    6,
+    3,
+    4,
+    5,
+    1,
+    4,
+    1,
+    0,
+    1,
+    2,
+    1,
+    7,
+    2
+   ],
+   "caption": [
+    7,
+    8,
+    7,
+    7,
+    8,
+    6,
+    7,
+    2,
+    2,
+    5,
+    6,
+    3,
+    8,
+    5
+   ],
+   "image+caption": [
+    6,
+    8,
+    5,
+    6,
+    5,
+    2,
+    6,
+    1,
+    1,
+    2,
+    5,
+    1,
+    8,
+    8
+   ],
+   "bm25": [
+    8,
+    8,
+    7,
+    8,
+    8,
+    4,
+    4,
+    0,
+    0,
+    8,
+    5,
+    1,
+    8,
+    8
+   ]
+  }
+ }
+}

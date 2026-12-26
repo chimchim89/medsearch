@@ -1,0 +1,152 @@
+{
+  "text": {
+    "BM25": {
+      "R@1": 0.466,
+      "R@5": 0.818,
+      "R@10": 0.866,
+      "MRR@10": 0.6143579365079366,
+      "nDCG@10": 0.676432053549167
+    },
+    "Dense 768d": {
+      "R@1": 0.716,
+      "R@5": 0.928,
+      "R@10": 0.956,
+      "MRR@10": 0.8107412698412698,
+      "nDCG@10": 0.8468544940151828
+    },
+    "Dense 512d": {
+      "R@1": 0.714,
+      "R@5": 0.928,
+      "R@10": 0.958,
+      "MRR@10": 0.8094095238095239,
+      "nDCG@10": 0.8463033139386699
+    },
+    "Dense 256d": {
+      "R@1": 0.682,
+      "R@5": 0.924,
+      "R@10": 0.952,
+      "MRR@10": 0.789534126984127,
+      "nDCG@10": 0.8300517555990118
+    },
+    "Hybrid (BM25 + dense, RRF)": {
+      "R@1": 0.578,
+      "R@5": 0.88,
+      "R@10": 0.914,
+      "MRR@10": 0.7145174603174603,
+      "nDCG@10": 0.7644312381175924
+    },
+    "General EmbeddingGemma 768d": {
+      "R@1": 0.744,
+      "R@5": 0.936,
+      "R@10": 0.954,
+      "MRR@10": 0.8321103174603175,
+      "nDCG@10": 0.8627826427468976
+    }
+  },
+  "cross_modal": {
+    "768d": {
+      "caption\u2192image": {
+        "R@1": 0.38,
+        "R@5": 0.6063333333333333,
+        "R@10": 0.7,
+        "MRR@10": 0.47876560846560845,
+        "nDCG@10": 0.5315222392662472
+      },
+      "image\u2192caption": {
+        "R@1": 0.37033333333333335,
+        "R@5": 0.597,
+        "R@10": 0.6913333333333334,
+        "MRR@10": 0.4674772486772487,
+        "nDCG@10": 0.5208419361173419
+      }
+    },
+    "512d": {
+      "caption\u2192image": {
+        "R@1": 0.37333333333333335,
+        "R@5": 0.6086666666666667,
+        "R@10": 0.6963333333333334,
+        "MRR@10": 0.47403267195767196,
+        "nDCG@10": 0.5272186233109888
+      },
+      "image\u2192caption": {
+        "R@1": 0.37066666666666664,
+        "R@5": 0.596,
+        "R@10": 0.6936666666666667,
+        "MRR@10": 0.4673734126984127,
+        "nDCG@10": 0.5212165539498822
+      }
+    },
+    "256d": {
+      "caption\u2192image": {
+        "R@1": 0.368,
+        "R@5": 0.5973333333333334,
+        "R@10": 0.6936666666666667,
+        "MRR@10": 0.46816283068783077,
+        "nDCG@10": 0.5219491828365741
+      },
+      "image\u2192caption": {
+        "R@1": 0.36233333333333334,
+        "R@5": 0.59,
+        "R@10": 0.6856666666666666,
+        "MRR@10": 0.45950317460317464,
+        "nDCG@10": 0.513341264596479
+      }
+    }
+  },
+  "efficiency": {
+    "768d": {
+      "index_MB": 24.6,
+      "search_ms": 1.66
+    },
+    "512d": {
+      "index_MB": 16.4,
+      "search_ms": 1.74
+    },
+    "256d": {
+      "index_MB": 8.2,
+      "search_ms": 0.75
+    },
+    "BM25": {
+      "search_ms": 10.61
+    }
+  },
+  "examples": {
+    "dense_wins": [
+      {
+        "query": "what research (or clinical trials) is being done for Neurological Consequences of Cytomegalovirus Infection ?",
+        "bm25_rank": 19
+      },
+      {
+        "query": "What are the treatments for Adrenoleukodystrophy ?",
+        "bm25_rank": null
+      },
+      {
+        "query": "What are the treatments for Ataxia ?",
+        "bm25_rank": 23
+      },
+      {
+        "query": "What is (are) Fowler's syndrome ?",
+        "bm25_rank": null
+      },
+      {
+        "query": "what research (or clinical trials) is being done for Alternating Hemiplegia ?",
+        "bm25_rank": 20
+      },
+      {
+        "query": "What are the genetic changes related to chronic atrial and intestinal dysrhythmia ?",
+        "bm25_rank": null
+      }
+    ],
+    "counts": {
+      "dense_only_top1_bm25_missed": 21,
+      "bm25_top1_dense_missed": 0,
+      "n_queries": 500
+    }
+  },
+  "meta": {
+    "n_images": 3000,
+    "n_passages": 5000,
+    "n_eval_queries": 500,
+    "model": "google/embeddinggemma-biomed"
+  }
+}
