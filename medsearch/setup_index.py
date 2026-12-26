@@ -87,6 +87,7 @@ def main():
     else:
         print("Your collection differs from the original, so it needs its own map and scores. Run:")
         print("  pip install umap-learn scikit-learn")
+        print("  python -m medsearch.clusters   (topic colours, skip it if it says the groups do not match)")
         for module in ("medsearch.project_map", "evaluation.evaluate", "evaluation.short_queries"):
             print(f"  python -m {module}")
 

@@ -1228,8 +1228,9 @@ function closeCard() {
   $('#card').hidden = true;
   paint();
 }
+// The text is the original record. Titles are cleaned-up questions or scan types.
 async function openCard(p) {
-  $('#tip').style.display = 'none'; // everything shown is the original record; nothing is inferred
+  $('#tip').style.display = 'none';
   const n = ++ask;
   picked = p;
   paint();

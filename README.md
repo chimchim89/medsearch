@@ -15,7 +15,7 @@ You need Python 3.12, a Hugging Face account and a Google account. Setup takes a
 1. Accept the terms on the [model page](https://huggingface.co/google/embeddinggemma-biomed).
 2. Open `notebooks/build_index_colab.ipynb` in [Colab](https://colab.research.google.com) with a T4 GPU. Add your Hugging Face read token as a secret named `HF_TOKEN` and run all cells. It downloads `medsearch_index.zip`.
 3. Unzip it into a folder named `index` in this repo. `index/manifest.json` should exist.
-4. Install:
+4. Install. On Windows, use Command Prompt, because PowerShell can block the activate step:
 
 ```
 python -m venv .venv
@@ -30,6 +30,8 @@ On Mac or Linux, activate with `source .venv/bin/activate`.
 `setup_index` downloads the model (1.5 GB) and embeds the article titles. It takes 15 to 25 minutes on an 8 GB laptop. If you stop it, run it again and it continues.
 
 ## Run
+
+With the environment activated:
 
 ```
 python -m medsearch.server
@@ -52,7 +54,7 @@ Only tested on Windows 11.
 
 The difference between the two EmbeddingGemma models is not significant (95% interval: -1.0 to +6.4 points). I use the biomedical one because it also handles images.
 
-To reproduce: `python -m evaluation.evaluate`
+To reproduce: `python -m evaluation.evaluate`. The 300M row also needs access to [embeddinggemma-300m](https://huggingface.co/google/embeddinggemma-300m) before you run the notebook. Without it, that row is skipped.
 
 ## How it works
 
@@ -85,6 +87,6 @@ The code is MIT. The model and data have their own terms:
 
 - Model: [Health AI Developer Foundations](https://developers.google.com/health-ai-developer-foundations/terms)
 - Scans and captions: [ROCOv2](https://huggingface.co/datasets/eltorio/ROCOv2-radiology), CC BY-NC-SA 4.0, non-commercial. This also covers the map in `medsearch/prebuilt/`.
-- Articles: [MedQuAD](https://github.com/abachaa/MedQuAD), from [this copy](https://huggingface.co/datasets/keivalya/MedQuad-MedicalQnADataset)
+- Articles: [MedQuAD](https://github.com/abachaa/MedQuAD), CC BY 4.0, from [this copy](https://huggingface.co/datasets/keivalya/MedQuad-MedicalQnADataset)
 
 No scans, captions or article texts are included in this repo.
